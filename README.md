@@ -22,7 +22,10 @@ filters:
 answer-space: 2in
 ```
 
-In PDF output, the filter then adds `\vspace{2in}` after every div whose id starts with `exr-`.
+In PDF output, the filter then leaves 2in of blank space after every div whose id starts with `exr-`.
+When less than that is left on the page,
+the rest of the space goes at the top of the next page (since 0.2.0),
+so an exercise near the foot of a page gets as much room as any other.
 
 `answer-space` takes:
 
@@ -34,6 +37,24 @@ In PDF output, the filter then adds `\vspace{2in}` after every div whose id star
 A missing `answer-space` key means `true`.
 A value that is none of these stops the render with an error,
 rather than producing a PDF with no room to write.
+
+### Student copy and answer key
+
+Quarto lets a document's front matter, and a directory's `_metadata.yml`, override the project's profile files.
+So an `answer-space` key set there also reaches the answer key,
+even when `_quarto-solution.yml` sets `answer-space: false`.
+Two layouts avoid that:
+
+- Set the key only in project and profile files:
+  `answer-space: false` in `_quarto.yml` or the solution profile,
+  and the size (or `"0"`, for attributes only) in the student profile.
+- If only some documents get space, set the size in their front matter,
+  and list the filter only in the student profile's `filters`,
+  so the answer-key render never runs it.
+
+Avoid naming the filter in a document that is also rendered on its own,
+outside the project, such as a generated student `.qmd`:
+there the extension cannot be found and the render stops.
 
 ### One exercise
 
